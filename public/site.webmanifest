@@ -1,0 +1,10 @@
+{
+  "name": "NvTour",
+  "short_name": "NvTour",
+  "description": "Premium sayohatlar va aviachiptalar",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b17",
+  "theme_color": "#070b17",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

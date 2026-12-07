@@ -1,0 +1,14 @@
+{
+  "name": "nvtour",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NvTour — premium sayohat va aviachiptalar sayti",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test": "node scripts/test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>404 — NvTour</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(80% 80% at 50% 30%,#131d3a,#070b17 70%);color:#fff;font-family:Manrope,system-ui,sans-serif;text-align:center;padding:24px}
+    h1{font-size:clamp(110px,30vw,220px);margin:0;line-height:1;font-weight:300;letter-spacing:-.05em}
+    h1 em{font-family:"Playfair Display",serif;background:linear-gradient(135deg,#f6e2b3,#d9b06a 45%,#a87a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+    h2{margin:10px 0 8px;font-size:26px}p{color:rgba(255,255,255,.65);margin:0 0 30px}
+    a{display:inline-flex;align-items:center;height:54px;padding:0 30px;border-radius:999px;background:linear-gradient(135deg,#f6e2b3,#d9b06a 45%,#a87a3c);color:#1b1306;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>4<em>0</em>4</h1>
+    <h2 id="t">Sahifa topilmadi</h2>
+    <p id="d">Bu yo'nalish xaritada yo'q. Bosh sahifaga qayting.</p>
+    <a href="/" id="b">Bosh sahifa</a>
+  </main>
+  <script>
+    (function(){var L={ru:["Страница не найдена","Такого направления нет на карте. Вернитесь на главную.","На главную"],en:["Page not found","This destination isn't on the map. Head back home.","Home"]};
+    var l=localStorage.getItem("nv-lang");if(L[l]){document.documentElement.lang=l;t.textContent=L[l][0];d.textContent=L[l][1];b.textContent=L[l][2];}})();
+  </script>
+</body>
+</html>
