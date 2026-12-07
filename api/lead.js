@@ -1,5 +1,6 @@
 // Tur paketlar, aloqa formasi va obuna — barchasi Telegramga yuboriladi
 const { sendTelegram, escapeHtml: e } = require("../lib/telegram");
+const { saveRequest, markTelegram } = require("../lib/db");
 const {
   send, readBody, methodGuard, rateLimited, clean, cleanMultiline,
   normalizePhone, formatPhone, validName, validEmail, clientIp,
@@ -38,18 +39,30 @@ module.exports = async (req, res) => {
   }
 
   const now = new Date().toLocaleString("uz-UZ", { timeZone: "Asia/Tashkent", hour12: false });
-  const lines = [TYPES[type], ""];
+  const ip = clientIp(req);
+  const lang = ["uz", "ru", "en"].includes(body.lang) ? body.lang : null;
+
+  // 1) Bazaga saqlash
+  const saved = await saveRequest({
+    type, name, phone: phone ? "+998" + phone : null, email, lang, ip,
+    route: tour || null,
+    details: { message: message || null, tour: tour || null, people: people || null },
+  });
+
+  const lines = [TYPES[type] + (saved ? `  <code>${saved.code}</code>` : ""), ""];
   if (name) lines.push(`👤 <b>${e(name)}</b>`);
   if (phone) lines.push(`📞 <a href="tel:+998${phone}">${formatPhone(phone)}</a>`);
   if (email) lines.push(`✉️ ${e(email)}`);
   if (tour) lines.push(`🗺 Tur: <b>${e(tour)}</b>`);
   if (people) lines.push(`👥 Kishilar soni: ${people}`);
   if (message) lines.push("", `📝 ${e(message)}`);
-  lines.push("", `🕒 ${now} · 🌐 ${e(clientIp(req))}`);
+  lines.push("", `🕒 ${now} · 🌐 ${e(ip)}` + (saved ? `\n🗄 Bazada: #${saved.id}` : ""));
 
+  // 2) Telegramga yuborish
   const delivered = await sendTelegram(lines.join("\n"));
-  if (!delivered) {
+  if (saved) await markTelegram(saved.id, delivered);
+  if (!delivered && !saved) {
     return send(res, 502, { ok: false, error: "Xabarni yuborib bo'lmadi. Iltimos, birozdan so'ng qayta urinib ko'ring." });
   }
-  send(res, 200, { ok: true });
+  send(res, 200, { ok: true, code: saved ? saved.code : null });
 };

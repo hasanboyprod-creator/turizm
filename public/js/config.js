@@ -14,4 +14,7 @@ window.NVTOUR_CONFIG = {
   telegramBot: "https://t.me/nvtour_bot",
   phone: "",              // masalan: "+998 90 123 45 67"
   email: "",              // masalan: "info@nvtour.uz"
+
+  // Saytda ko'rsatiladigan to'lov usullari (keraksizini o'chirib qo'ying)
+  payments: ["payme", "click", "uzum", "card", "cash", "transfer"],
 };

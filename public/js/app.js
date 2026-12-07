@@ -25,7 +25,7 @@
     ret: "",
     adults: 1, children: 0, infants: 0,
     cabin: "economy",
-    results: null, searchParams: null, sort: "best",
+    results: null, searchParams: null, sort: "best", stopFilter: "all", payment: "",
     offer: null, fare: "standard",
     tour: null, people: 2,
     config: Object.assign({}, window.NVTOUR_CONFIG || {}),
@@ -57,6 +57,7 @@
     if (state.lang === "en") return n === 1 ? forms[0] : forms[2];
     return forms[0];
   }
+  const stopsWord = (n) => state.lang === "uz" ? `${n} ta ${t("stops.one")}` : `${n} ${plural(n, [t("stops.one"), t("stops.few"), t("stops.many")])}`;
   const paxWord = (n) => `${n} ${plural(n, [t("pax.one"), t("pax.few"), t("pax.many")])}`;
   const nightsWord = (n) => {
     if (state.lang === "ru") return `${n} ${plural(n, ["ночь", "ночи", "ночей"])}`;
@@ -107,6 +108,7 @@
     if (!$("#tourModal").hidden && state.tour) $("#tourTitle").textContent = state.tour.title[state.lang];
     $$(".input.is-error").forEach((el) => validateField(el));
     moveGlider();
+    if ($("#themeBtn")) updateThemeLabel();
   }
 
   function setLang(lang) {
@@ -313,7 +315,7 @@
         }
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    ["search", "results", "destinations", "fares", "tours", "faq", "contact"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    ["search", "results", "destinations", "fares", "tours", "payment", "faq", "contact"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 
     // Til
     const lang = $("#lang");
@@ -590,6 +592,8 @@
     const section = $("#results");
     section.hidden = false;
     state.results = null;
+    state.stopFilter = "all";
+    $("#stopFilter").hidden = true;
     renderRouteHead(params);
     $("#resultsList").innerHTML = `<p class="results__loading">${icon("plane")}${esc(t("results.loading"))}</p>` + '<div class="skel"></div>'.repeat(4);
     if (scroll) requestAnimationFrame(() => section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
@@ -625,8 +629,9 @@
       <div class="seg-row__t"><b>${s.departTime}</b><small>${s.from.code} · ${esc(segCity(s.from))}</small></div>
       <div class="seg-row__mid">
         <small>${label ? `<b>${esc(label)}</b> · ` : ""}<span class="dur">${fmtDur(s.duration)}</span></small>
-        <div class="track">${s.stops ? '<span class="stop-dot"></span>' : ""}<svg class="pl"><use href="#i-plane"/></svg></div>
-        <small class="stops--${s.stops}">${s.stops ? `${esc(t("results.stop"))} · ${esc(t("results.via", { city: segCity(s.via) }))}` : esc(t("results.direct"))}</small>
+        <div class="track">${(s.vias || []).map((v, i) => `<span class="stop-dot" style="left:${((i + 1) * 100) / (s.vias.length + 1)}%" title="${esc(segCity(v))}"></span>`).join("")}<svg class="pl"><use href="#i-plane"/></svg></div>
+        <small class="stops--${s.stops}">${s.stops ? esc(stopsWord(s.stops)) : esc(t("results.direct"))}</small>
+        ${s.stops ? `<small class="lay">${s.vias.map((v) => `${esc(segCity(v))} · ${fmtDur(v.layover)}`).join("<br>")}</small>` : ""}
       </div>
       <div class="seg-row__t seg-row__t--end"><b>${s.arriveTime}${nextDay ? "<sup>+1</sup>" : ""}</b><small>${s.to.code} · ${esc(segCity(s.to))}</small></div>
     </div>`;
@@ -645,14 +650,32 @@
     return offers;
   }
 
+  function renderStopFilter() {
+    const box = $("#stopFilter");
+    const offers = state.results ? state.results.offers : [];
+    box.hidden = !offers.length;
+    if (!offers.length) return;
+    const groups = [["all", offers], ...[0, 1, 2].map((n) => [String(n), offers.filter((o) => o.stops === n)])];
+    $(".filters__list", box).innerHTML = groups.map(([key, list]) => {
+      const label = key === "all" ? t("filter.all") : key === "0" ? t("results.direct") : stopsWord(Number(key));
+      const active = state.stopFilter === key;
+      const price = list.length ? priceFrom(Math.min(...list.map((o) => o.price.total))) : "—";
+      return `<button type="button" class="fchip${active ? " is-active" : ""}" data-stops="${key}" role="radio" aria-checked="${active}" ${list.length ? "" : "disabled"}>
+        <b>${esc(label)}</b><small>${esc(price)}</small></button>`;
+    }).join("");
+  }
+
   function renderResults() {
     if (!state.results) return;
     const p = state.searchParams;
     renderRouteHead(p);
+    renderStopFilter();
     const list = $("#resultsList");
     if (!state.results.offers.length) { list.innerHTML = `<div class="results__empty">${esc(t("results.empty"))}</div>`; return; }
     const pax = p.adults + p.children + p.infants;
-    list.innerHTML = sortedOffers().map((o, i) => `
+    const shown = sortedOffers().filter((o) => state.stopFilter === "all" || o.stops === Number(state.stopFilter));
+    if (!shown.length) { list.innerHTML = `<div class="results__empty">${esc(t("filter.empty"))}</div>`; return; }
+    list.innerHTML = shown.map((o, i) => `
       <article class="offer" style="--i:${i}">
         ${o.badge ? `<span class="offer__badge offer__badge--${o.badge}">${esc(t("results.badge." + o.badge))}</span>` : ""}
         <div class="offer__air">
@@ -683,6 +706,12 @@
       $$("#sortChips .chip").forEach((x) => x.classList.toggle("is-active", x === c));
       renderResults();
     });
+    $("#stopFilter").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-stops]");
+      if (!b || b.disabled) return;
+      state.stopFilter = b.dataset.stops;
+      renderResults();
+    });
     $("#resultsList").addEventListener("click", (e) => {
       const b = e.target.closest("[data-offer]");
       if (!b) return;
@@ -690,6 +719,25 @@
       state.fare = "standard";
       if (state.offer) openBooking();
     });
+  }
+
+  /* ======================= PAYMENT ======================= */
+  const PAY_ICONS = { payme: "mobile", click: "mobile", uzum: "wallet", card: "card", cash: "money", transfer: "bank" };
+  const payMethods = () => (state.config.payments || Object.keys(PAY_ICONS)).filter((k) => PAY_ICONS[k]);
+  function renderPayMethods() {
+    $("#payMethods").innerHTML = payMethods().map((k, i) => `
+      <div class="pay-tile" data-reveal style="--d:${i % 3}">
+        <span class="pay-tile__ico">${icon(PAY_ICONS[k])}</span>
+        <b>${esc(t("pay.m." + k))}</b><small>${esc(t("pay.m." + k + ".d"))}</small>
+      </div>`).join("");
+  }
+  function renderPayPick() {
+    const list = payMethods();
+    if (!list.includes(state.payment)) state.payment = list.includes("card") ? "card" : list[0];
+    $("#payPick").innerHTML = list.map((k) => `
+      <button type="button" class="pay-opt${state.payment === k ? " is-active" : ""}" data-pay="${k}" role="radio" aria-checked="${state.payment === k}">
+        <span class="pay-opt__ico">${icon(PAY_ICONS[k])}</span><span><b>${esc(t("pay.m." + k))}</b><small>${esc(t("pay.m." + k + ".d"))}</small></span>
+      </button>`).join("");
   }
 
   /* ======================= BOOKING ======================= */
@@ -710,7 +758,8 @@
     if (!o) return;
     const row = (s, label) => `<div class="bsum__row">
       <span class="bsum__tag">${esc(label)}</span>
-      <span class="bsum__route">${esc(segCity(s.from))} → ${esc(segCity(s.to))}<small>${fmtDate(s.departDate)} · ${s.stops ? esc(t("results.via", { city: segCity(s.via) })) : esc(t("results.direct"))}</small></span>
+      <span class="bsum__route">${esc(segCity(s.from))} → ${esc(segCity(s.to))}<small>${fmtDate(s.departDate)} · ${s.stops ? esc(stopsWord(s.stops)) : esc(t("results.direct"))}</small>
+        ${s.stops ? `<span class="bsum__lay">${s.vias.map((v) => `<span>${icon("clock")}${esc(segCity(v))} (${v.code}) · ${fmtDur(v.layover)}</span>`).join("")}</span>` : ""}</span>
       <span class="bsum__time">${s.departTime} – ${s.arriveTime}<small>${fmtDur(s.duration)}</small></span></div>`;
     const p = state.searchParams;
     $("#bookingSummary").innerHTML =
@@ -725,6 +774,7 @@
         ${fareFeatures(k, o.cabin)}
       </button>`).join("");
     $("#bookingTotal").textContent = money(o.fares[state.fare].total);
+    renderPayPick();
   }
 
   function openBooking() {
@@ -743,6 +793,12 @@
       total.textContent = money(state.offer.fares[state.fare].total);
       total.animate?.([{ transform: "scale(1.08)", color: "#a87a3c" }, { transform: "none" }], { duration: 400, easing: "ease-out" });
     });
+    $("#payPick").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pay]");
+      if (!b) return;
+      state.payment = b.dataset.pay;
+      $$("#payPick .pay-opt").forEach((x) => { x.classList.toggle("is-active", x === b); x.setAttribute("aria-checked", x === b); });
+    });
     const form = $("#bookingForm");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -753,14 +809,15 @@
         const data = await api("/api/booking", {
           method: "POST",
           body: JSON.stringify({
-            offerId: state.offer.id, fare: state.fare, search: state.searchParams, lang: state.lang,
+            offerId: state.offer.id, fare: state.fare, payment: state.payment, search: state.searchParams, lang: state.lang,
             name: form.name.value.trim(), phone: phoneDigits(form.phone.value), email: form.email.value.trim(),
             comment: form.comment.value.trim(), website: form.website.value,
           }),
         });
         closeLayer($("#bookingModal"));
         form.reset();
-        setTimeout(() => showSuccess(t("success.title"), t("success.text"), data.code), 280);
+        const payText = t("success.pay", { m: t("pay.m." + state.payment) });
+        setTimeout(() => showSuccess(t("success.title"), `${t("success.text")} ${payText}`, data.code), 280);
       } catch (err) {
         handleFormError(form, err);
         if (err.status === 409) { closeLayer($("#bookingModal")); doSearch(); }
@@ -873,7 +930,7 @@
       btn.classList.add("is-busy");
       try {
         await api("/api/lead", { method: "POST", body: JSON.stringify({
-          type: "contact", name: cf.name.value.trim(), phone: phoneDigits(cf.phone.value), message: cf.message.value.trim(), website: cf.website.value,
+          type: "contact", lang: state.lang, name: cf.name.value.trim(), phone: phoneDigits(cf.phone.value), message: cf.message.value.trim(), website: cf.website.value,
         }) });
         cf.reset(); resetFormState(cf);
         showSuccess(t("lead.title"), t("lead.text"));
@@ -903,7 +960,7 @@
       btn.classList.add("is-busy");
       try {
         await api("/api/lead", { method: "POST", body: JSON.stringify({
-          type: "tour", name: tf.name.value.trim(), phone: phoneDigits(tf.phone.value), people: state.people,
+          type: "tour", lang: state.lang, name: tf.name.value.trim(), phone: phoneDigits(tf.phone.value), people: state.people,
           tour: state.tour ? `${state.tour.title.uz} (${state.tour.nights} kecha, $${state.tour.price} dan)` : "", website: tf.website.value,
         }) });
         closeLayer($("#tourModal"));
@@ -924,7 +981,7 @@
       const btn = $('button[type="submit"]', nf);
       btn.classList.add("is-busy");
       try {
-        await api("/api/lead", { method: "POST", body: JSON.stringify({ type: "subscribe", email, website: nf.website.value }) });
+        await api("/api/lead", { method: "POST", body: JSON.stringify({ type: "subscribe", email, lang: state.lang, website: nf.website.value }) });
         nf.reset();
         showSuccess(t("sub.title"), t("sub.text"));
       } catch (err) { errEl.textContent = err.message; }
@@ -994,6 +1051,7 @@
       </article>`).join("");
 
     renderSocial();
+    renderPayMethods();
     observeReveal();
   }
 
@@ -1135,11 +1193,52 @@
     });
   }
 
+  /* ======================= THEME ======================= */
+  function currentTheme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  function updateThemeLabel() {
+    const btn = $("#themeBtn");
+    const next = currentTheme() === "dark" ? "theme.light" : "theme.dark";
+    btn.title = t(next);
+    btn.setAttribute("aria-label", t(next));
+    btn.setAttribute("aria-pressed", currentTheme() === "dark");
+  }
+  function setTheme(theme, origin) {
+    const apply = () => {
+      document.documentElement.setAttribute("data-theme", theme);
+      updateThemeLabel();
+    };
+    if (!document.startViewTransition || reduceMotion || !origin) { apply(); return; }
+    const x = origin.x, y = origin.y;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const tr = document.startViewTransition(apply);
+    tr.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+  }
+  function initTheme() {
+    const btn = $("#themeBtn");
+    updateThemeLabel();
+    btn.addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      try { localStorage.setItem("nv-theme", next); } catch { /* ignore */ }
+      const r = btn.getBoundingClientRect();
+      setTheme(next, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    });
+    // Foydalanuvchi o'zi tanlamagan bo'lsa — qurilma sozlamasiga ergashadi
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e) => { if (!localStorage.getItem("nv-theme")) setTheme(e.matches ? "dark" : "light"); };
+    mq.addEventListener ? mq.addEventListener("change", onChange) : mq.addListener(onChange);
+  }
+
   /* ======================= CONFIG ======================= */
   async function loadConfig() {
     try {
       const data = await api("/api/config");
       for (const k of ["instagram", "telegramChannel", "phone", "email"]) if (data[k]) state.config[k] = data[k];
+      if (Array.isArray(data.payments) && data.payments.length) { state.config.payments = data.payments; renderPayMethods(); observeReveal(); }
       renderSocial();
     } catch { /* lokal fayl qiymatlari qoladi */ }
   }
@@ -1159,6 +1258,7 @@
     initForms();
     initStaticActions();
     initEffects();
+    initTheme();
 
     try {
       const data = await api("/api/locations");

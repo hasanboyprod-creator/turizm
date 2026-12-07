@@ -42,6 +42,20 @@ for (const cabin of ["economy", "premium", "business", "first"]) {
 }
 assert.strictEqual(empty, 0, "Reyssiz yo'nalishlar bor");
 
+// Peresadkalar: 0, 1 va 2 ta; peresadka shahri jo'nash/borish shahri bilan bir xil emas
+const stopKinds = new Set();
+for (const a of codes) for (const b of codes) {
+  if (a === b) continue;
+  const r = searchFlights(validateSearch({ from: a, to: b, date: day(12), adults: 1 }).params);
+  for (const o of r.offers) {
+    stopKinds.add(o.stops);
+    assert.strictEqual(o.outbound.vias.length, o.stops);
+    const seen = new Set([a, b]);
+    for (const v of o.outbound.vias) { assert(!seen.has(v.code), `${a}-${b} via ${v.code}`); seen.add(v.code); }
+  }
+}
+assert.deepStrictEqual([...stopKinds].sort(), [0, 1, 2]);
+
 // Deterministiklik (bron paytida narxni qayta tekshirish uchun)
 const v = validateSearch({ from: "TAS", to: "CDG", date: day(20), adults: 1, cabin: "economy" });
 assert.deepStrictEqual(searchFlights(v.params), searchFlights(v.params));

@@ -9,5 +9,7 @@ module.exports = (req, res) => {
     telegramChannel: process.env.TELEGRAM_CHANNEL_URL || "",
     phone: process.env.CONTACT_PHONE || "",
     email: process.env.CONTACT_EMAIL || "",
+    // masalan: PAYMENT_METHODS=payme,click,card,cash
+    payments: String(process.env.PAYMENT_METHODS || "").split(",").map((s) => s.trim()).filter(Boolean),
   });
 };

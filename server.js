@@ -33,6 +33,7 @@ const server = http.createServer(async (req, res) => {
   if (p.endsWith("/")) p += "index.html";
   let file = path.join(PUBLIC, p);
   if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end(); }
+  if ((!fs.existsSync(file) || fs.statSync(file).isDirectory()) && fs.existsSync(file + ".html")) file += ".html";
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(PUBLIC, "404.html");
   res.statusCode = file.endsWith("404.html") && !p.endsWith("404.html") ? 404 : 200;
   res.setHeader("Content-Type", MIME[path.extname(file)] || "application/octet-stream");

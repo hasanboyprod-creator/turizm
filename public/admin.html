@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — NvTour</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070b17">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#070b17; --bg:#0a0f1e; --s1:#111a30; --s2:#172241; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+      --text:#eef1f7; --muted:#97a0b6; --gold:#d9b06a; --grad:linear-gradient(135deg,#f6e2b3,#d9b06a 45%,#a87a3c); --ok:#3ecf8e; --bad:#ff6b6b; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(80% 60% at 80% -10%, #16224a 0%, var(--bg) 55%); background-attachment: fixed; color:var(--text); font:15px/1.5 Manrope, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+    button, input, select, textarea { font:inherit; color:inherit; }
+    button { cursor:pointer; }
+    [hidden] { display:none !important; }
+    .wrap { width:min(1280px, 100% - 32px); margin:0 auto; padding:24px 0 60px; }
+    .logo { font-size:24px; font-weight:300; text-decoration:none; color:#fff; }
+    .logo em { font-family:"Playfair Display",serif; font-weight:600; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:42px; padding:0 18px; border-radius:999px; border:1px solid var(--line2); background:rgba(255,255,255,.04); font-weight:700; font-size:14px; white-space:nowrap; text-decoration:none; color:var(--text); transition:background .2s; }
+    .btn:hover { background:rgba(255,255,255,.09); }
+    .btn--gold { background:var(--grad); color:#1b1306; border:0; }
+    .btn--gold:hover { filter:brightness(1.05); background:var(--grad); }
+    .field { height:42px; padding:0 14px; border-radius:12px; border:1px solid var(--line2); background:var(--s1); outline:0; min-width:0; }
+    .field:focus { border-color:var(--gold); }
+    select.field { padding-right:30px; }
+
+    /* Login */
+    .login { min-height:100vh; display:grid; place-items:center; padding:20px; }
+    .login form { width:min(400px,100%); padding:34px 28px; border-radius:26px; background:var(--s1); border:1px solid var(--line2); box-shadow:0 40px 100px -40px #000; display:grid; gap:14px; text-align:center; }
+    .login h1 { margin:6px 0 0; font-size:22px; }
+    .login p { margin:0; color:var(--muted); font-size:14px; }
+    .login .field { height:52px; font-size:16px; text-align:center; }
+    .login .btn { height:52px; }
+    .err { color:#ff9c9c; font-size:13.5px; font-weight:600; min-height:20px; }
+
+    /* Header */
+    .top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+    .top__l { display:flex; align-items:center; gap:14px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; background:rgba(217,176,106,.15); color:var(--gold); }
+    .top__r { display:flex; gap:8px; flex-wrap:wrap; }
+
+    .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+    .stat { padding:18px; border-radius:18px; background:var(--s1); border:1px solid var(--line); }
+    .stat small { display:block; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .stat b { display:block; margin-top:6px; font-size:28px; font-weight:800; letter-spacing:-.02em; }
+    .stat b.gold { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .filters .field[type=search] { flex:1; min-width:220px; }
+
+    .table { border-radius:20px; background:var(--s1); border:1px solid var(--line); overflow:hidden; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:14px 16px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; font-size:14px; }
+    th { font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:800; background:rgba(255,255,255,.02); }
+    tr:last-child td { border-bottom:0; }
+    tbody tr { transition:background .15s; cursor:pointer; }
+    tbody tr:hover { background:rgba(255,255,255,.03); }
+    td small { display:block; color:var(--muted); font-size:12.5px; }
+    .code { font-weight:800; letter-spacing:.04em; }
+    .type { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--s2); white-space:nowrap; }
+    .money { font-weight:800; white-space:nowrap; }
+    a.tel { display:block; margin-top:2px; color:var(--text); text-decoration:none; font-weight:600; white-space:nowrap; }
+    a.tel:hover { color:var(--gold); }
+    .st { height:34px; padding:0 10px; border-radius:10px; border:1px solid var(--line2); font-weight:700; font-size:13px; background:var(--s2); }
+    .st[data-v=new] { border-color:rgba(217,176,106,.7); color:#f6e2b3; }
+    .st[data-v=in_progress] { border-color:rgba(98,160,255,.6); color:#a9c8ff; }
+    .st[data-v=confirmed] { border-color:rgba(160,120,255,.6); color:#cdb6ff; }
+    .st[data-v=paid], .st[data-v=done] { border-color:rgba(62,207,142,.6); color:#8ef0c2; }
+    .st[data-v=cancelled] { border-color:rgba(255,107,107,.5); color:#ff9c9c; }
+    .tg { font-size:12px; }
+    .empty { padding:50px 20px; text-align:center; color:var(--muted); }
+    .more { display:flex; justify-content:center; padding:16px; }
+
+    /* Drawer */
+    .drawer { position:fixed; inset:0; z-index:50; display:flex; justify-content:flex-end; }
+    .drawer__bg { position:absolute; inset:0; background:rgba(3,6,14,.6); backdrop-filter:blur(4px); }
+    .drawer__panel { position:relative; width:min(520px,100%); height:100%; overflow-y:auto; background:var(--s1); border-left:1px solid var(--line2); padding:26px 24px calc(30px + env(safe-area-inset-bottom)); animation:slide .35s cubic-bezier(.16,1,.3,1); }
+    @keyframes slide { from { transform:translateX(100%); } }
+    .drawer h2 { margin:0 40px 4px 0; font-size:22px; }
+    .drawer .x { position:absolute; top:18px; right:18px; width:40px; height:40px; border-radius:50%; border:1px solid var(--line2); background:none; font-size:20px; }
+    dl { display:grid; grid-template-columns:130px 1fr; gap:10px 14px; margin:20px 0; font-size:14px; }
+    dt { color:var(--muted); }
+    dd { margin:0; word-break:break-word; }
+    textarea.field { width:100%; height:110px; padding:12px 14px; resize:vertical; }
+    .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,24px); opacity:0; visibility:hidden; padding:12px 18px; border-radius:14px; background:var(--s2); border:1px solid var(--line2); font-weight:600; transition:.35s; z-index:60; }
+    .toast.show { transform:translate(-50%,0); opacity:1; visibility:visible; }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .top__r { width:100%; }
+      .top__r .btn { flex:1; padding:0 12px; }
+      .filters select.field { flex:1; min-width:0; }
+      .filters .field[type=search] { flex-basis:100%; min-width:0; }
+      .stats .stat:first-child { grid-column:1/-1; }
+      thead { display:none; }
+      table, tbody, tr, td { display:block; width:100%; }
+      tbody tr { padding:14px 16px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr auto; gap:6px 12px; }
+      td { padding:0; border:0; }
+      td[data-c=date] { grid-column:1/-1; order:-1; color:var(--muted); font-size:12.5px; }
+      td[data-c=client] { grid-column:1; }
+      td[data-c=status] { grid-column:2; grid-row:2 / span 2; }
+      td[data-c=info], td[data-c=sum] { grid-column:1; }
+      td[data-c=code] { display:none; }
+      dl { grid-template-columns:1fr; gap:2px; }
+      dd { margin-bottom:10px; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <form id="loginForm">
+    <a class="logo" href="/"><em>Nv</em>Tour</a>
+    <h1>Admin panel</h1>
+    <p>Arizalar va bronlarni boshqarish</p>
+    <input class="field" type="password" id="pass" placeholder="Parol" autocomplete="current-password" required>
+    <button class="btn btn--gold" type="submit">Kirish</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="top">
+    <div class="top__l"><a class="logo" href="/"><em>Nv</em>Tour</a><span class="badge">Admin</span></div>
+    <div class="top__r">
+      <button class="btn" id="refresh" type="button">↻ Yangilash</button>
+      <button class="btn" id="csv" type="button">⬇ Excel (CSV)</button>
+      <button class="btn" id="logout" type="button">Chiqish</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <input class="field" type="search" id="q" placeholder="Qidirish: ism, telefon, kod, yo'nalish…">
+    <select class="field" id="fType">
+      <option value="">Barcha turlar</option>
+      <option value="booking">✈️ Aviachipta broni</option>
+      <option value="tour">🌴 Tur arizasi</option>
+      <option value="contact">💬 Xabar</option>
+      <option value="subscribe">📬 Obuna</option>
+    </select>
+    <select class="field" id="fStatus">
+      <option value="">Barcha holatlar</option>
+    </select>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>Sana</th><th>Kod</th><th>Mijoz</th><th>Tafsilot</th><th>Summa</th><th>Holat</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Hozircha arizalar yo'q</div>
+    <div class="more" id="moreBox" hidden><button class="btn" id="more" type="button">Yana yuklash</button></div>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer__bg" data-close></div>
+  <aside class="drawer__panel">
+    <button class="x" type="button" data-close aria-label="Yopish">×</button>
+    <h2 id="dTitle"></h2>
+    <div id="dSub" style="color:var(--muted)"></div>
+    <dl id="dList"></dl>
+    <label for="dNote" style="font-weight:700;font-size:13px">Menejer izohi</label>
+    <textarea class="field" id="dNote" maxlength="2000" placeholder="Masalan: mijoz bilan gaplashildi, Payme havolasi yuborildi…"></textarea>
+    <div class="row"><button class="btn btn--gold" id="dSave" type="button">Izohni saqlash</button></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const STATUS = { new: "🆕 Yangi", in_progress: "⏳ Jarayonda", confirmed: "✅ Tasdiqlandi", paid: "💳 To'landi", done: "🏁 Yakunlandi", cancelled: "❌ Bekor qilindi" };
+  const TYPE = { booking: "✈️ Bron", tour: "🌴 Tur", contact: "💬 Xabar", subscribe: "📬 Obuna", callback: "📞 Qo'ng'iroq" };
+  const PAY = { payme: "Payme", click: "Click", uzum: "Uzum Bank", card: "Bank kartasi", cash: "Naqd", transfer: "Bank o'tkazmasi" };
+  const LABELS = { from: "Qayerdan", to: "Qayerga", departDate: "Jo'nash", returnDate: "Qaytish", airline: "Aviakompaniya", flightNo: "Reys",
+    outbound: "Borish", inbound: "Qaytish reysi", cabin: "Klass", fare: "Tarif", baggage: "Bagaj", passengers: "Yo'lovchilar",
+    paymentMethod: "To'lov usuli", comment: "Izoh", message: "Xabar", tour: "Tur", people: "Kishilar soni" };
+  const SKIP = new Set(["adults", "children", "infants", "offerId"]);
+  let key = sessionStorage.getItem("nv-admin") || "";
+  let rows = [], offset = 0, total = 0, current = null;
+
+  Object.entries(STATUS).forEach(([k, v]) => $("#fStatus").insertAdjacentHTML("beforeend", `<option value="${k}">${v}</option>`));
+
+  function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600); }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Admin-Key": key, ...(opts.headers || {}) } });
+    if (res.status === 401) { logout(); throw new Error("Parol noto'g'ri"); }
+    if ((res.headers.get("content-type") || "").includes("text/csv")) return res;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.error || "Xatolik");
+    return data;
+  }
+
+  function fmtDate(s) {
+    const d = new Date(s);
+    return d.toLocaleString("uz-UZ", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+  }
+  const money = (v) => (v === null || v === undefined || v === "" ? "—" : "$" + Number(v).toLocaleString("en-US"));
+
+  async function loadStats() {
+    const { stats: s } = await api("/api/admin?action=stats");
+    const b = s.byType || {}, st = s.byStatus || {};
+    $("#stats").innerHTML = `
+      <div class="stat"><small>Jami arizalar</small><b>${s.total}</b></div>
+      <div class="stat"><small>Bugun</small><b>${s.today}</b></div>
+      <div class="stat"><small>Yangi</small><b>${st.new || 0}</b></div>
+      <div class="stat"><small>Bronlar (${b.booking || 0})</small><b class="gold">${money(Math.round(s.booking_sum))}</b></div>
+      <div class="stat"><small>To'langan</small><b>${money(Math.round(s.paid_sum))}</b></div>`;
+  }
+
+  function info(r) {
+    const d = r.details || {};
+    if (r.type === "booking") return `<b>${esc(r.route || "")}</b><small>${esc(d.departDate || "")}${d.returnDate ? " → " + esc(d.returnDate) : ""} · ${esc(d.cabin || "")} · ${esc(d.fare || "")}</small><small>${esc(d.passengers || "")} · ${esc(PAY[r.payment] || r.payment || "")}</small>`;
+    if (r.type === "tour") return `<b>${esc(d.tour || "")}</b><small>${d.people ? esc(d.people) + " kishi" : ""}</small>`;
+    if (r.type === "subscribe") return `<small>Email obuna</small>`;
+    return `<small>${esc((d.message || "").slice(0, 120))}</small>`;
+  }
+
+  function rowHtml(r) {
+    return `<tr data-id="${r.id}">
+      <td data-c="date">${fmtDate(r.created_at)}<small>${TYPE[r.type] || r.type}</small></td>
+      <td data-c="code"><span class="code">${esc(r.code)}</span><small class="tg">${r.telegram_sent ? "📨 Telegram ✓" : "⚠️ Telegramga bormagan"}</small></td>
+      <td data-c="client"><b>${esc(r.name || r.email || "—")}</b>${r.phone ? `<a class="tel" href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ""}${r.email && r.name ? `<small>${esc(r.email)}</small>` : ""}</td>
+      <td data-c="info">${info(r)}</td>
+      <td data-c="sum"><span class="money">${money(r.total)}</span></td>
+      <td data-c="status"><select class="st" data-v="${r.status}" data-status="${r.id}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+    </tr>`;
+  }
+
+  async function load(reset = true) {
+    if (reset) { offset = 0; rows = []; }
+    const p = new URLSearchParams({ q: $("#q").value.trim(), type: $("#fType").value, status: $("#fStatus").value, limit: 50, offset });
+    const data = await api("/api/admin?" + p);
+    total = data.total;
+    rows = rows.concat(data.rows);
+    offset = rows.length;
+    $("#rows").innerHTML = rows.map(rowHtml).join("");
+    $("#empty").hidden = rows.length > 0;
+    $("#moreBox").hidden = rows.length >= total;
+  }
+
+  async function start() {
+    try {
+      await loadStats();
+      $("#login").hidden = true; $("#app").hidden = false;
+      await load();
+    } catch (e) { $("#loginErr").textContent = e.message; $("#login").hidden = false; $("#app").hidden = true; }
+  }
+
+  function logout() { key = ""; sessionStorage.removeItem("nv-admin"); $("#app").hidden = true; $("#login").hidden = false; }
+
+  $("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); key = $("#pass").value; sessionStorage.setItem("nv-admin", key); $("#loginErr").textContent = ""; start(); });
+  $("#logout").addEventListener("click", logout);
+  $("#refresh").addEventListener("click", () => { loadStats(); load().then(() => toast("Yangilandi")); });
+  $("#more").addEventListener("click", () => load(false));
+  let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => load(), 300); });
+  $("#fType").addEventListener("change", () => load());
+  $("#fStatus").addEventListener("change", () => load());
+
+  $("#rows").addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-status]");
+    if (!sel) return;
+    try {
+      await api("/api/admin", { method: "PATCH", body: JSON.stringify({ id: Number(sel.dataset.status), status: sel.value }) });
+      sel.dataset.v = sel.value;
+      const r = rows.find((x) => x.id == sel.dataset.status); if (r) r.status = sel.value;
+      toast("Holat saqlandi: " + STATUS[sel.value]); loadStats();
+    } catch (err) { toast(err.message); }
+  });
+  $("#rows").addEventListener("click", (e) => {
+    if (e.target.closest("select, a")) return;
+    const tr = e.target.closest("tr[data-id]");
+    if (tr) openDrawer(rows.find((x) => x.id == tr.dataset.id));
+  });
+
+  function openDrawer(r) {
+    current = r;
+    $("#dTitle").textContent = `${TYPE[r.type] || r.type} · ${r.code}`;
+    $("#dSub").textContent = `${fmtDate(r.created_at)} · ${STATUS[r.status]}`;
+    const d = r.details || {};
+    const base = [["Ism", r.name], ["Telefon", r.phone], ["Email", r.email], ["Summa", r.total ? money(r.total) + " (taxminiy)" : null], ["Til", r.lang && r.lang.toUpperCase()]];
+    const extra = Object.entries(d).filter(([k, v]) => v !== null && v !== "" && !SKIP.has(k)).map(([k, v]) => [LABELS[k] || k, v]);
+    $("#dList").innerHTML = [...base, ...extra].filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    $("#dNote").value = r.note || "";
+    $("#drawer").hidden = false;
+  }
+  $("#drawer").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) $("#drawer").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#drawer").hidden = true; });
+  $("#dSave").addEventListener("click", async () => {
+    try {
+      await api("/api/admin", { method: "PATCH", body: JSON.stringify({ id: current.id, note: $("#dNote").value }) });
+      current.note = $("#dNote").value; toast("Izoh saqlandi");
+    } catch (err) { toast(err.message); }
+  });
+
+  $("#csv").addEventListener("click", async () => {
+    try {
+      const p = new URLSearchParams({ format: "csv", q: $("#q").value.trim(), type: $("#fType").value, status: $("#fStatus").value });
+      const res = await api("/api/admin?" + p);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `nvtour-arizalar-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (err) { toast(err.message); }
+  });
+
+  if (key) start();
+})();
+</script>
+</body>
+</html>
