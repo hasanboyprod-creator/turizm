@@ -9,7 +9,7 @@
  * qo'shing (ular shu fayldagi qiymatlardan ustun turadi).
  */
 window.NVTOUR_CONFIG = {
-  instagram: "",          // masalan: "https://instagram.com/nvtour"
+  instagram: "https://www.instagram.com/nabievone/",
   telegramChannel: "",    // masalan: "https://t.me/nvtour"
   telegramBot: "https://t.me/nvtour_bot",
   phone: "",              // masalan: "+998 90 123 45 67"
